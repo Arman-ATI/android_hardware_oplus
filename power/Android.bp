@@ -4,28 +4,42 @@
 //
 
 cc_library_static {
-    name: "power-ext-oplus",
-    defaults: ["android.hardware.power-ndk_shared"],
+    name: "liboplus-power-cooldown",
     vendor: true,
-    srcs: [
-        "charger-cool-down.cpp",
-        "power-mode.cpp",
+    srcs: ["charger-cool-down.cpp"],
+    shared_libs: [
+        "libbase",
+        "libbinder_ndk",
+        "liblog",
     ],
-    cppflags: select(soong_config_variable("power_libperfmgr", "mode_extension_lib"), {
-        any: ["-DLIBPERFMGR_EXT"],
-        default: [],
-    }) + select(soong_config_variable("qtipower", "tap_to_wake_node"), {
-        any: ["-DTAP_TO_WAKE_NODE"],
+    whole_static_libs: ["vendor.oplus.hardware.charger-V1-ndk"],
+}
+
+rust_defaults {
+    name: "libpower_ext_oplus-defaults",
+    crate_name: "power_ext",
+    vendor: true,
+    srcs: ["power_mode.rs"],
+    cfgs: select(soong_config_variable("qtipower", "tap_to_wake_node"), {
+        any: ["tap_to_wake_node"],
         default: [],
     }),
-    header_libs: [
-        "vendor.oplus.hardware.touch-headers",
+    rustlibs: [
+        "android.hardware.power-V6-rust",
+        "libbinder_rs",
+        "liblog_rust",
+        "vendor.oplus.hardware.touch-V2-rust",
     ],
     shared_libs: [
         "libbase",
+        "libbinder_ndk",
+        "libc++",
+        "liblog",
     ],
-    whole_static_libs: [
-        "vendor.oplus.hardware.charger-V1-ndk",
-        "vendor.oplus.hardware.touch-V2-ndk",
-    ],
+    static_libs: ["liboplus-power-cooldown"],
+}
+
+rust_library {
+    name: "libpower_ext_oplus",
+    defaults: ["libpower_ext_oplus-defaults"],
 }

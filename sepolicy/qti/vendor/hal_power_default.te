@@ -6,6 +6,13 @@ hal_client_domain(hal_power_default, vendor_hal_oplus_touch)
 binder_call(hal_power_default, hal_oplus_touch_aidl);
 
 r_dir_file(hal_power_default, sysfs_thermal)
+r_dir_file(hal_power_default, sysfs_devices_system_cpu)
+allow hal_power_default sysfs_devices_system_cpu:file rw_file_perms;
+
+allow hal_power_default vendor_sysfs_devfreq:dir search;
+allow hal_power_default vendor_sysfs_devfreq:file rw_file_perms;
+allow hal_power_default vendor_sysfs_kgsl:dir search;
+allow hal_power_default vendor_sysfs_kgsl:file rw_file_perms;
 
 rw_dir_file(hal_power_default, vendor_proc_display)
 rw_dir_file(hal_power_default, vendor_sysfs_sde_crtc)

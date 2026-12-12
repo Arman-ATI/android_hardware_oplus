@@ -268,3 +268,21 @@ void setChargerCoolDownActive(bool active) {
 }
 
 }  // namespace oplus::power
+
+extern "C" void oplus_power_set_charger_cool_down_active(bool active) {
+    oplus::power::setChargerCoolDownActive(active);
+}
+
+extern "C" void oplus_power_notify_screen_status(bool screen_on) {
+    const std::string instance = std::string() + ICharger::descriptor + "/default";
+    auto charger = ICharger::fromBinder(
+            ndk::SpAIBinder(AServiceManager_checkService(instance.c_str())));
+    if (!charger) {
+        return;
+    }
+
+    int ret = 0;
+    if (!charger->notifyScreenStatus(screen_on, &ret).isOk()) {
+        LOG(ERROR) << "Failed to notify charger of screen status " << screen_on;
+    }
+}
